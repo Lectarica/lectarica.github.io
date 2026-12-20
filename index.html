@@ -152,6 +152,8 @@
       display: grid;
       place-items: center;
       width: var(--size); height: var(--size);
+      padding: 0; border: 0;
+      background: transparent; color: inherit;
       font-size: clamp(28px, 8vmin, 36px);
       pointer-events: auto;
       cursor: grab; user-select: none;
@@ -162,7 +164,19 @@
       .fas.fa-fish::before { animation: sway 3s ease-in-out infinite; }
     }
     .fas.fa-fish:active { cursor: grabbing; }
+    .fas.fa-fish:focus-visible { outline: 2px solid white; border-radius: 50%; }
     @keyframes sway { 0%{ transform: rotate(5deg); } 50%{ transform: rotate(-5deg);} 100%{ transform: rotate(5deg);} }
+
+    .fish-bubble {
+      position: fixed;
+      pointer-events: none;
+      translate: -50% -50%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, white 7%, transparent 17%),
+        linear-gradient(145deg, #bceaff66, #ffffff0d 55%, #dac4ff77);
+      box-shadow: inset 0 0 0 1px #e4f8ffcc, 0 0 4px #bceaff44;
+    }
 
     footer {
       text-align: center;
@@ -218,8 +232,8 @@
   </style>
 </head>
 <body>
-  <div class="fish-bounds" aria-hidden="true">
-    <i class="fas fa-fish" id="draggable-fish"></i>
+  <div class="fish-bounds">
+    <button type="button" class="fas fa-fish" id="draggable-fish" aria-label="魚に泡を吹かせる"></button>
   </div>
   <div id="tooltip" style="display:none;">Tooltip Content</div>
 
@@ -289,6 +303,38 @@
       item.addEventListener('blur', function() { tooltip.style.display = 'none'; });
     });
 
+    function blowBubbles() {
+      const rect = fish.getBoundingClientRect();
+      // The right-facing icon is 1.125em wide, centered in its drag target.
+      const x = rect.left + rect.width / 2 + parseFloat(getComputedStyle(fish).fontSize) * 0.5625;
+      const y = rect.top + rect.height / 2 - 1;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sizes = reduced ? [9, 6, 8] : [12, 7, 10, 6, 8];
+      // Near the top edge, let the trail fan out toward the open side.
+      const rise = Math.min(y - 8, 128);
+      const sideways = (128 - rise) * (x < innerWidth / 2 ? 1 : -1);
+
+      sizes.forEach((size, i) => {
+        const bubble = document.createElement('span');
+        bubble.className = 'fish-bubble';
+        bubble.style.width = bubble.style.height = size + 'px';
+        bubble.style.left = x + 'px';
+        bubble.style.top = y + 'px';
+        fish.parentElement.append(bubble);
+
+        const drift = (i % 2 ? -10 : 4) - Math.random() * 7;
+        if (reduced) bubble.style.transform = `translate(${i % 2 ? -4 : 5}px, ${-6 - i * 10}px)`;
+        const animation = bubble.animate(reduced ? [{ opacity: 1 }, { opacity: 0 }] : [
+          { transform: 'scale(.3)', opacity: 0 },
+          { transform: 'translate(7px, -8px) scale(.9)', opacity: 1, offset: .1 },
+          { transform: `translate(${drift + sideways * .2}px, ${-Math.max(19, rise * .36)}px)`, offset: .4 },
+          { transform: `translate(${drift + 5 + sideways * .6}px, ${-Math.max(23, rise * .67)}px)`, opacity: .9, offset: .7 },
+          { transform: `translate(${drift - 5 + sideways}px, ${-rise}px) scale(1.1)`, opacity: 0 }
+        ], { duration: reduced ? 700 : 1600, delay: reduced ? 0 : i * 130, fill: 'both' });
+        animation.onfinish = () => bubble.remove();
+      });
+    }
+
     // Keep the initial position until the pointer moves beyond tap jitter.
     let drag = null;
     fish.addEventListener('pointerdown', e => {
@@ -321,9 +367,16 @@
     });
 
     function endDrag(e) {
-      if (drag && e.pointerId === drag.id) drag = null;
+      if (!drag || e.pointerId !== drag.id) return;
+      const tapped = e.type === 'pointerup' && !drag.moved;
+      drag = null;
+      if (tapped) blowBubbles();
     }
 
+    // Keyboard and assistive technology activation has no pointer sequence.
+    fish.addEventListener('click', e => {
+      if (e.detail === 0) blowBubbles();
+    });
     fish.addEventListener('pointerup', endDrag);
     fish.addEventListener('pointercancel', endDrag);
     fish.addEventListener('lostpointercapture', endDrag);
