@@ -376,6 +376,10 @@
     fish.addEventListener('contextmenu', e => {
       if (press) e.preventDefault();
     });
+    // Native dragging of a link or photo under the fish would cancel pointer capture.
+    document.addEventListener('dragstart', e => {
+      if (press?.id != null) e.preventDefault();
+    });
 
     // Store a fraction of the available space so rotation keeps the fish in view.
     function boundedPercent(position, extent) {
