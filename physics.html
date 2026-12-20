@@ -3,47 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>活動履歴 / 墓碑</title>
-  <link rel="stylesheet" href="css/credit.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>足跡</title>
+  <link rel="stylesheet" href="main.css">
   <style>
-    :root {
-      --bg-1:#1c0d30; --bg-2:#4a257a; --text:#fff; --dim:#e6e0f4;
-      --card: rgba(255,255,255,.06); --maxw: 960px; --gap: 16px; --r: 14px;
+    @media (prefers-reduced-motion: no-preference) {
+      body { animation: breathe 5s infinite alternate, fade-in .5s ease-in-out; }
     }
-    *,*::before,*::after{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;line-height:1.7;background:var(--bg-1);opacity:0;transition:opacity .5s ease-in-out;animation:breathe 5s infinite alternate}
-    @keyframes breathe{0%{background-color:var(--bg-1)}100%{background-color:var(--bg-2)}}
-    @media (prefers-reduced-motion:reduce){body{animation:none;transition:none}}
+    @keyframes breathe {
+      from { background-color: #1c0d30; }
+      to { background-color: #4a257a; }
+    }
+    @keyframes fade-in { from { opacity: 0; } }
 
-    .wrap{max-width:var(--maxw);margin:0 auto;padding:clamp(16px,3vw,40px)}
-    header{margin-bottom:clamp(8px,2vw,12px)}
-    h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px);letter-spacing:.06em}
-    .nav{margin:0;color:var(--dim);font-size:clamp(12px,2.2vw,14px)}
-
-    .grid{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
-    @media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-    section{background:var(--card);border-radius:var(--r);padding:clamp(14px,2.2vw,22px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-    section h2{margin:0 0 8px;font-size:clamp(18px,2.6vw,24px)}
-
-    ol,ul{margin:0;padding-left:20px}
-    li{margin-bottom:.6em}
-    a{color:#fff}
-
-    footer{margin-top:28px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+    main h2 { margin: 1.5em 0 .5em; font-size: 1.25em; }
+    main ol { margin: 0; padding-inline-start: 1.8em; }
+    main li { padding: 0; }
+    main li + li { margin-top: .8em; }
   </style>
   <script defer src="js/year.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <h1 class="title">論文</h1>
-      <p class="nav"><a href="index.html">TOP</a> &gt; 論文</p>
-    </header>
+    <div class="top" role="banner">
+      <h1 class="title">足跡</h1>
+      <p class="nav"><a href="index.html">TOP</a> &gt; 足跡</p>
+    </div>
 
-    <main class="grid" id="content">
+    <main id="content">
       <section aria-labelledby="paper">
         <h2 id="paper">【論文】</h2>
         <ol>
@@ -86,10 +72,5 @@
     <footer>
       &copy; 2020-<span id="year">2026</span> Lectarica
     </footer>
-  </div>
-
-  <script>
-    window.addEventListener('load',()=>{document.body.style.opacity=1});
-  </script>
 </body>
 </html>
