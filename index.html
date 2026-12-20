@@ -314,7 +314,7 @@
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const sizes = reduced ? [9, 6, 8] : [12, 7, 10, 6, 8];
       // Near the top edge, let the trail fan out toward the open side.
-      const rise = Math.min(y - 8, 192);
+      const rise = Math.min(y - 8, 384);
       const travel = Math.max(128, rise);
       const sideways = (travel - rise) * (x < innerWidth / 2 ? 1 : -1);
       const duration = travel / 80 * 1000; // 80px per second
@@ -389,7 +389,8 @@
       const dy = e.clientY - drag.startY;
       if (!drag.moved) {
         if (Math.hypot(dx, dy) < 5) return;
-        clearTimeout(drag.timer);
+        // A quick drag cancels the pending hold, but an active stream follows the fish.
+        if (!drag.emitted) clearTimeout(drag.timer);
         drag.moved = true;
       }
 
