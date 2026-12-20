@@ -158,6 +158,7 @@
       pointer-events: auto;
       cursor: grab; user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -303,7 +304,9 @@
       item.addEventListener('blur', function() { tooltip.style.display = 'none'; });
     });
 
-    function blowBubbles() {
+    const bubbleInterval = 130;
+    // A tap emits a burst. A held button emits one bubble at a time.
+    function blowBubbles(streamIndex = null) {
       const rect = fish.getBoundingClientRect();
       // The right-facing icon is 1.125em wide, centered in its drag target.
       const x = rect.left + rect.width / 2 + parseFloat(getComputedStyle(fish).fontSize) * 0.5625;
@@ -311,10 +314,15 @@
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const sizes = reduced ? [9, 6, 8] : [12, 7, 10, 6, 8];
       // Near the top edge, let the trail fan out toward the open side.
-      const rise = Math.min(y - 8, 128);
-      const sideways = (128 - rise) * (x < innerWidth / 2 ? 1 : -1);
+      const rise = Math.min(y - 8, 192);
+      const travel = Math.max(128, rise);
+      const sideways = (travel - rise) * (x < innerWidth / 2 ? 1 : -1);
+      const duration = travel / 80 * 1000; // 80px per second
 
-      sizes.forEach((size, i) => {
+      const count = streamIndex === null ? sizes.length : 1;
+      for (let i = 0; i < count; i++) {
+        const index = streamIndex ?? i;
+        const size = sizes[index % sizes.length];
         const bubble = document.createElement('span');
         bubble.className = 'fish-bubble';
         bubble.style.width = bubble.style.height = size + 'px';
@@ -322,30 +330,51 @@
         bubble.style.top = y + 'px';
         fish.parentElement.append(bubble);
 
-        const drift = (i % 2 ? -10 : 4) - Math.random() * 7;
-        if (reduced) bubble.style.transform = `translate(${i % 2 ? -4 : 5}px, ${-6 - i * 10}px)`;
+        const drift = (index % 2 ? -10 : 4) - Math.random() * 7;
+        if (reduced) {
+          const slot = index % sizes.length;
+          bubble.style.transform = `translate(${slot % 2 ? -4 : 5}px, ${-6 - slot * 10}px)`;
+        }
         const animation = bubble.animate(reduced ? [{ opacity: 1 }, { opacity: 0 }] : [
           { transform: 'scale(.3)', opacity: 0 },
-          { transform: 'translate(7px, -8px) scale(.9)', opacity: 1, offset: .1 },
+          { transform: 'translate(7px, -8px) scale(.9)', opacity: 1, offset: 160 / duration },
           { transform: `translate(${drift + sideways * .2}px, ${-Math.max(19, rise * .36)}px)`, offset: .4 },
-          { transform: `translate(${drift + 5 + sideways * .6}px, ${-Math.max(23, rise * .67)}px)`, opacity: .9, offset: .7 },
+          { transform: `translate(${drift + 5 + sideways * .6}px, ${-Math.max(23, rise * .67)}px)`, offset: .7 },
+          { opacity: .9, offset: 1 - 480 / duration },
           { transform: `translate(${drift - 5 + sideways}px, ${-rise}px) scale(1.1)`, opacity: 0 }
-        ], { duration: reduced ? 700 : 1600, delay: reduced ? 0 : i * 130, fill: 'both' });
+        ], { duration: reduced ? 700 : duration, delay: reduced ? 0 : i * bubbleInterval, fill: 'both' });
         animation.onfinish = () => bubble.remove();
-      });
+      }
     }
 
-    // Keep the initial position until the pointer moves beyond tap jitter.
-    let drag = null;
+    let press = null;
+    function startPress(input) {
+      press = { ...input, emitted: 0, moved: false };
+      function emit() {
+        blowBubbles(press.emitted++);
+        press.timer = setTimeout(emit, bubbleInterval);
+      }
+      press.timer = setTimeout(emit, 350);
+    }
+
+    function endPress(activate = false) {
+      if (!press) return;
+      clearTimeout(press.timer);
+      if (activate && !press.moved && !press.emitted) blowBubbles();
+      press = null;
+    }
+
     fish.addEventListener('pointerdown', e => {
-      if (drag || !e.isPrimary || e.button !== 0) return;
+      if (press || !e.isPrimary || e.button !== 0) return;
       const rect = fish.getBoundingClientRect();
       fish.setPointerCapture(e.pointerId);
-      drag = {
+      startPress({
         id: e.pointerId, startX: e.clientX, startY: e.clientY,
-        centerX: rect.left + rect.width / 2, centerY: rect.top + rect.height / 2,
-        moved: false
-      };
+        centerX: rect.left + rect.width / 2, centerY: rect.top + rect.height / 2
+      });
+    });
+    fish.addEventListener('contextmenu', e => {
+      if (press) e.preventDefault();
     });
 
     // Store a fraction of the available space so rotation keeps the fish in view.
@@ -354,11 +383,15 @@
     }
 
     fish.addEventListener('pointermove', e => {
+      const drag = press;
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-      drag.moved = true;
+      if (!drag.moved) {
+        if (Math.hypot(dx, dy) < 5) return;
+        clearTimeout(drag.timer);
+        drag.moved = true;
+      }
 
       const bounds = fish.parentElement.getBoundingClientRect();
       fish.style.left = boundedPercent(drag.centerX + dx - bounds.left, bounds.width);
@@ -367,20 +400,32 @@
     });
 
     function endDrag(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      const tapped = e.type === 'pointerup' && !drag.moved;
-      drag = null;
-      if (tapped) blowBubbles();
+      if (press && e.pointerId === press.id) endPress(e.type === 'pointerup');
     }
 
-    // Keyboard and assistive technology activation has no pointer sequence.
-    fish.addEventListener('click', e => {
-      if (e.detail === 0) blowBubbles();
-    });
     fish.addEventListener('pointerup', endDrag);
     fish.addEventListener('pointercancel', endDrag);
     fish.addEventListener('lostpointercapture', endDrag);
-    window.addEventListener('blur', () => { drag = null; });
+    window.addEventListener('blur', () => endPress());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) endPress();
+    });
+
+    // Match pointer holds without triggering a burst on every key repeat.
+    fish.addEventListener('keydown', e => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!press && !e.repeat) startPress({ key: e.key });
+    });
+    fish.addEventListener('keyup', e => {
+      if (press && e.key === press.key) endPress(true);
+    });
+    fish.addEventListener('blur', () => {
+      if (press?.key) endPress();
+    });
+    fish.addEventListener('click', e => {
+      if (e.detail === 0 && !press) blowBubbles(); // Assistive technology
+    });
 
     // Footer year
     document.getElementById('year').textContent = new Date().getFullYear();
