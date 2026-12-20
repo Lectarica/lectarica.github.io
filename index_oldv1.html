@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@Lectarica">
@@ -68,6 +68,7 @@
       color: #FFFFFA;
     }
   </style>
+  <script defer src="js/year.js"></script>
 </head>
 <body style="text-align:center">
   <!-- 魚のアイコン -->
@@ -95,7 +96,6 @@
     </ul>
   </div>
   
-  <script src="main.js"></script>
   <script>
     // ページロード後にフェードイン
     window.onload = function() {
@@ -191,10 +191,7 @@
     document.addEventListener('touchend', endDrag);
   </script>
   <footer>
-    &copy; 2020-<span id="year"></span> Lectarica
+    &copy; 2020-<span id="year">2026</span> Lectarica
   </footer>
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
 </body>
 </html>

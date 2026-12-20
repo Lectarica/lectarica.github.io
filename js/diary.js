@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadDiaryEntry(yesterdayStr);
 
     // 前日のボタン
-    document.getElementById('prev-day').addEventListener('click', function() {
+    document.getElementById('prev-day')?.addEventListener('click', function() {
         const currentDate = new Date(dateInput.value);
         currentDate.setDate(currentDate.getDate() - 1);
         const yyyy = currentDate.getFullYear();
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // 翌日のボタン
-    document.getElementById('next-day').addEventListener('click', function() {
+    document.getElementById('next-day')?.addEventListener('click', function() {
         const currentDate = new Date(dateInput.value);
         currentDate.setDate(currentDate.getDate() + 1);
         const yyyy = currentDate.getFullYear();

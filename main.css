@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;600&family=Sawarabi+Mincho&display=swap');
+@import url('css/credit.css');
 
 body{
     background-color: #4a257a;
@@ -6,22 +7,18 @@ body{
     font-family: 'Sawarabi Mincho', serif;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 20px clamp(16px, 3vw, 20px);
     font-size: 16px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
   
   /* モバイルデバイス用のスタイル */
   @media (max-width: 768px) {
     body {
-        padding: 10px;
+        padding-block: 10px;
         font-size: 14px;
-    }
-  
-    footer {
-        position: relative; /* モバイルでは固定位置を解除する */
-        width: auto; /* 自動で幅を調整 */
-        padding: 5px 10px; /* モバイル用の余白 */
     }
   
     .update-date {
@@ -57,12 +54,9 @@ img {
           flex-direction: row;
       }
   }
-a:link{color: #ffffff;}
-a:visited{color: #ffffff;}
-
+/* 上下の罫線は本文と同じ左右の余白を使う。 */
 div.top{
-    margin: 0 auto;
-    max-width: 1200px;
+    text-align: center;
     border-bottom: solid 1px #ffffff;
 }
 
@@ -71,17 +65,53 @@ a:link, a:visited {
 }
 
 footer{
-    margin: 0 auto;
     margin-top: 20px;
-    max-width: 1200px;
     padding-top: 15px;
-    text-align: center;
     border-top: solid 1px #ffffff;
 }
-@media screen and (max-width:480px) {
-    div.top, footer {
-        margin: 10px 3%; /* マージンを統一 */
-    }
+
+.history {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 1em .75em;
+}
+
+.history dd {
+    margin: 0;
+    word-break: keep-all;
+}
+
+.notes p {
+    text-wrap: balance;
+}
+
+.entry {
+    box-sizing: border-box;
+    margin: 20px auto;
+    max-width: 640px;
+    padding: clamp(14px, 4vw, 20px);
+    color: #000;
+}
+
+.entry input[type="date"] {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 40px;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+.nav-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 14px;
+}
+
+.nav-buttons button {
+    min-height: 44px;
+    padding-inline: 16px;
 }
 
 @media (min-width: 768px) {
@@ -102,12 +132,6 @@ footer{
     max-width: 800px; /* 適切な最大幅を設定 */
     margin: 0 auto; /* 中央寄せ */
     padding: 5px; /* 余白を付ける */
-}
-
-/* ヘッダー、メインコンテンツ、フッターのスタイルを統一 */
-.top,footer {
-    width: 100%; /* 幅を100%に設定 */
-    text-align: center; /* 中央揃え */
 }
 
 ol li {
