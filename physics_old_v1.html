@@ -1,14 +1,11 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>墓碑</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/normalize.css">
     <link rel="stylesheet" type="text/css" media="screen" href="main.css" />
-    <script src="main.js"></script>
     <style>
         body {
             opacity: 0; /* 初期状態では透明 */
@@ -29,6 +26,7 @@
             }
         }
     </style>
+    <script defer src="js/year.js"></script>
 </head>
 <body>
     <div class="top">
@@ -38,7 +36,6 @@
             &gt; 論文
         </p>
     </div>
-</header>
     <ol>
     <li>K. Shimura, R. Tazai, Y. Yamakawa, S. Onari, and H. Kontani "Real-Space Loop Current Pattern in Time-Reversal-Symmetry Breaking Phase in Kagome Metals" JPSJ 93, 033704 (2024)</li>
     </ol>
@@ -47,9 +44,8 @@
             document.body.style.opacity = 1; /* ページがロードされたら透明度を1に設定 */
         };
     </script>
+    <footer>
+        &copy; 2020-<span id="year">2026</span> Lectarica
+    </footer>
 </body>
-
-<footer>
-    &copy; 2020-2025 Lectarica
-</footer>
 </html>

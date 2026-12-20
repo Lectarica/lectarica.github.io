@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>活動履歴 / 墓碑</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/credit.css">
   <style>
     :root {
       --bg-1:#1c0d30; --bg-2:#4a257a; --text:#fff; --dim:#e6e0f4;
@@ -22,8 +22,8 @@
     h1{margin:0 0 6px;font-size:clamp(28px,4vw,44px);letter-spacing:.06em}
     .nav{margin:0;color:var(--dim);font-size:clamp(12px,2.2vw,14px)}
 
-    .grid{display:grid;gap:var(--gap);grid-template-columns:1fr}
-    @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+    .grid{display:grid;gap:var(--gap);grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+    @media(min-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
     section{background:var(--card);border-radius:var(--r);padding:clamp(14px,2.2vw,22px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
     section h2{margin:0 0 8px;font-size:clamp(18px,2.6vw,24px)}
@@ -32,8 +32,9 @@
     li{margin-bottom:.6em}
     a{color:#fff}
 
-    footer{margin-top:28px;text-align:center;color:var(--dim);font-size:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+    footer{margin-top:28px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
   </style>
+  <script defer src="js/year.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -70,7 +71,6 @@
           <li>(口頭発表・査読なし) 〇志村昂輝、角田峻太郎、加藤雄介「スピン三重項超伝導体UTe2における磁気共鳴ピークの理論」、日本物理学会 2025年年次大会、オンライン、2025年3月16日～20日</li>
           <li>(口頭発表・査読なし) 〇志村昂輝、角田峻太郎、加藤雄介「スピン三重項超伝導体UTe2における動的スピン応答の理論」、日本物理学会 2025年年次大会、2025年9月16日～19日</li>
           <li>(口頭発表・査読なし) 〇志村昂輝、角田峻太郎、加藤雄介「スピン三重項超伝導体UTe2における磁気応答の理論」、日本物理学会 2026年年次大会、2026年9月14日～17日</li>
-          </li>
         </ol>
       </section>
 
@@ -84,13 +84,12 @@
     </main>
 
     <footer>
-      &copy; 2020-<span id="year"></span> Lectarica
+      &copy; 2020-<span id="year">2026</span> Lectarica
     </footer>
   </div>
 
   <script>
     window.addEventListener('load',()=>{document.body.style.opacity=1});
-    document.getElementById('year').textContent = new Date().getFullYear();
   </script>
 </body>
 </html>
